@@ -49,7 +49,8 @@
 <script>
 (function () {
   "use strict";
-  var CLIENT = "530230448642-0kknnj6fgbc3vfmaa8u7io8s3rb38kpd.apps.googleusercontent.com";
+  var CLIENT_A = "530230448642-kar5dblmcbmlnrjlstq1tcuf3p80npvd.apps.googleusercontent.com";
+  var CLIENT_B = "303205889816-5ll1kckn87kqkble0rstcosqek37ed96.apps.googleusercontent.com";
   var REDIRECT = "http://127.0.0.1:8765/";
   var SCOPES = [
     "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly",
@@ -62,9 +63,9 @@
     "https://www.googleapis.com/auth/googlehealth.nutrition.writeonly"
   ].join(" ");
 
-  function consent() {
+  function consent(clientId) {
     var query = new URLSearchParams({
-      client_id: CLIENT,
+      client_id: clientId,
       redirect_uri: REDIRECT,
       response_type: "code",
       scope: SCOPES,
@@ -75,9 +76,8 @@
     return "https://accounts.google.com/o/oauth2/v2/auth?" + query.toString();
   }
 
-  var url = consent();
-  document.getElementById("a").href = url;
-  document.getElementById("b").href = url;
+  document.getElementById("a").href = consent(CLIENT_A);
+  document.getElementById("b").href = consent(CLIENT_B);
 })();
 </script>
 </body>
