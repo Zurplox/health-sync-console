@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://api.github.com; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Health sync</title>
 <style>
-  :root { color-scheme: light dark; --bg:#f4f6f8; --card:#fff; --ink:#15181d; --muted:#5c6470; --line:#dde2e8; --accent:#0f6b52; --bad:#a3272d; --warn:#8a5000; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#0f1216; --card:#171a1f; --ink:#eef1f5; --muted:#98a2b0; --line:#282e37; --accent:#5ecfa9; --bad:#f08c8c; --warn:#e3a95c; } }
+  :root { color-scheme: light dark; --bg:#f4f6f8; --card:#fff; --ink:#15181d; --muted:#5c6470; --line:#dde2e8; --accent:#0f6b52; --bad:#a3272d; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1216; --card:#171a1f; --ink:#eef1f5; --muted:#98a2b0; --line:#282e37; --accent:#5ecfa9; --bad:#f08c8c; } }
   * { box-sizing: border-box; }
   [hidden] { display:none !important; }
   body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 -apple-system,Segoe UI,Roboto,sans-serif; }
@@ -18,22 +18,11 @@
   .sub { color:var(--muted); font-size:14px; margin:8px 0 0; }
   .err { color:var(--bad); font-size:13px; margin:10px 0 0; }
   .note { color:var(--muted); font-size:12px; margin:10px 0 0; }
-  label { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-bottom:4px; }
   input { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:transparent; color:inherit; font:inherit; }
   button { width:100%; font:inherit; border-radius:10px; border:1px solid var(--line); padding:11px; background:transparent; color:inherit; cursor:pointer; margin-top:12px; }
-  button.big { margin-top:0; padding:22px; font-size:18px; font-weight:650; background:var(--accent); border-color:var(--accent); color:#fff; }
-  button[disabled] { opacity:.6; cursor:progress; }
-  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .status { display:flex; align-items:center; gap:8px; margin-top:14px; }
-  .pill { font-size:12px; font-weight:600; padding:2px 9px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
-  .pill.ok { color:var(--accent); border-color:var(--accent); }
-  .pill.bad { color:var(--bad); border-color:var(--bad); }
-  .pill.busy { color:var(--warn); border-color:var(--warn); }
-  ul { list-style:none; margin:12px 0 0; padding:0; font-size:13px; }
-  li { display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-top:1px solid var(--line); }
-  li span { color:var(--muted); }
+  button.big, a.big { display:block; text-align:center; text-decoration:none; margin-top:0; padding:22px; font-size:18px; font-weight:650; background:var(--accent); border:1px solid var(--accent); border-radius:10px; color:#fff; }
   a { color:var(--accent); }
-  code { font-family:ui-monospace,Menlo,monospace; font-size:12px; }
+  .foot { display:flex; justify-content:space-between; margin-top:14px; font-size:12px; }
 </style>
 </head>
 <body>
@@ -46,210 +35,61 @@
     <p class="err" id="gateErr" hidden>Wrong password.</p>
   </section>
 
-  <section id="setup" hidden>
-    <p class="sub" style="margin-top:0">Paste a GitHub token once. It stays in this browser and is sent only to api.github.com.</p>
-    <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..." aria-label="GitHub token">
-    <button class="big" id="saveTok">Save</button>
-    <p class="note">Fine-grained token, repository <b>google-health-sync</b> only, permissions <b>Actions: read and write</b> and <b>Contents: read</b>.</p>
-  </section>
-
   <section id="main" hidden>
-    <button class="big" id="sync">Sync now</button>
-    <div class="status"><span class="pill" id="state">idle</span><span class="sub" id="age" style="margin:0"></span></div>
-    <p class="sub" id="hint">Copies the donor account into the recipient. Anything the recipient already holds is skipped, so it is safe to run after a long gap.</p>
-    <p class="err" id="warn" hidden></p>
-    <p class="note"><a href="#" id="adv">pick a date range</a></p>
-    <div id="range" hidden class="row" style="margin-top:8px">
-      <div><label for="since">From</label><input id="since" type="date"></div>
-      <div><label for="until">Through</label><input id="until" type="date"></div>
+    <a class="big" id="sync" target="_blank" rel="noopener">Sync now</a>
+    <p class="sub" id="hint">Opens the workflow on GitHub. Press <b>Run workflow</b> there; your existing GitHub session is used and no token is stored here.</p>
+    <p class="note">The dialog takes optional dates. Leave them blank to continue from where the last run stopped, however long ago that was.</p>
+    <div class="foot">
+      <a id="runs" target="_blank" rel="noopener">recent runs</a>
+      <a href="#" id="lock">lock this browser</a>
     </div>
-    <ul id="runs"></ul>
-    <p class="note"><a id="openRun" target="_blank" rel="noopener" hidden>open the run log</a></p>
-    <p class="note"><a href="#" id="forget">use a different token</a> · <a href="#" id="lock">lock this browser</a></p>
   </section>
 </main>
 <script>
 (function () {
   "use strict";
   var HASH = "951cd67202b831c306ae54d3c41b578d16b315775ffa42c6982a95596c954c54";
-  var REPO = "Zurplox/google-health-sync";
-  var REF = "main";
-  var API = "https://api.github.com";
+  var WORKFLOW = "https://github.com/Zurplox/google-health-sync/actions/workflows/sync_health.yml";
+  var RUNS = "https://github.com/Zurplox/google-health-sync/actions";
   var $ = function (id) { return document.getElementById(id); };
-  var timer = 0, busy = false, started = 0;
 
   function sha(text) {
     return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (buf) {
       return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
     });
   }
-  function ls(key, value) {
+  function store(key, value) {
     try {
-      if (value === undefined) return localStorage.getItem(key) || "";
       if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
-    } catch (e) { return ""; }
+    } catch (e) {}
+  }
+  function stored(key) {
+    try { return localStorage.getItem(key) || ""; } catch (e) { return ""; }
   }
   function screen(name) {
-    ["gate", "setup", "main"].forEach(function (id) { $(id).hidden = id !== name; });
+    ["gate", "main"].forEach(function (id) { $(id).hidden = id !== name; });
   }
-  function token() { return ls("hs_token"); }
-  function paint(kind, text) { $("state").className = "pill " + kind; $("state").textContent = text; }
-
-  function api(path, method, body) {
-    return fetch(API + "/repos/" + REPO + path, {
-      method: method || "GET",
-      headers: {
-        "Authorization": "Bearer " + token(),
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28"
-      },
-      body: body ? JSON.stringify(body) : undefined
-    }).then(function (r) {
-      if (r.status === 204) return null;
-      return r.text().then(function (t) {
-        var d = null;
-        try { d = t ? JSON.parse(t) : null; } catch (e) {}
-        if (!r.ok) throw new Error((d && d.message) || ("HTTP " + r.status));
-        return d;
-      });
-    });
-  }
-
-  function showRuns(list) {
-    var ul = $("runs");
-    ul.innerHTML = "";
-    (list || []).slice(0, 3).forEach(function (run) {
-      var li = document.createElement("li");
-      var a = document.createElement("a");
-      a.href = run.html_url; a.target = "_blank"; a.rel = "noopener";
-      a.textContent = "#" + run.run_number + " " + (run.conclusion || run.status);
-      var t = document.createElement("span");
-      t.textContent = new Date(run.created_at).toLocaleString();
-      li.appendChild(a); li.appendChild(t);
-      ul.appendChild(li);
-    });
-  }
-
-  function boot() {
-    if (!token()) { screen("setup"); return; }
+  function open() {
+    $("sync").href = WORKFLOW;
+    $("runs").href = RUNS;
     screen("main");
-    paint("", "checking");
-    api("").then(function (repo) {
-      if (!repo.private) { $("warn").hidden = false; $("warn").textContent = "Warning: the repository is public."; }
-      return api("/actions/secrets");
-    }).then(function (sec) {
-      var have = {};
-      ((sec && sec.secrets) || []).forEach(function (s) { have[s.name] = 1; });
-      var miss = ["ACCOUNT_A_REFRESH_TOKEN", "ACCOUNT_B_REFRESH_TOKEN"].filter(function (n) { return !have[n]; });
-      if (miss.length) {
-        paint("bad", "not set up");
-        $("warn").hidden = false;
-        $("warn").textContent = "Google tokens are missing (" + miss.join(", ") + "). Finish the one-time sign-in on your PC, then reload this page.";
-        $("sync").disabled = true;
-        $("hint").textContent = "The button will work as soon as both accounts have signed in once.";
-      } else {
-        paint("", "ready");
-      }
-      return api("/actions/runs?event=workflow_dispatch&per_page=3");
-    }).then(function (d) {
-      if (d && d.workflow_runs && d.workflow_runs.length) showRuns(d.workflow_runs);
-    }).catch(function (e) {
-      paint("bad", "token error");
-      $("warn").hidden = false;
-      $("warn").textContent = e.message + ". Save a new token to continue.";
-      $("sync").disabled = true;
-    });
-  }
-
-  function fail(message) {
-    busy = false;
-    $("sync").disabled = false;
-    $("sync").textContent = "Sync now";
-    paint("bad", "error");
-    $("warn").hidden = false;
-    $("warn").textContent = message;
-  }
-
-  function poll() {
-    clearTimeout(timer);
-    api("/actions/runs?event=workflow_dispatch&per_page=1").then(function (d) {
-      var run = (d.workflow_runs || [])[0];
-      if (!run || new Date(run.created_at).getTime() < started - 20000) {
-        paint("busy", "queued");
-        $("hint").textContent = "Waiting for GitHub to start the job...";
-        timer = setTimeout(poll, 5000);
-        return;
-      }
-      $("openRun").href = run.html_url;
-      $("openRun").hidden = false;
-      var state = run.status === "completed" ? run.conclusion : run.status;
-      $("age").textContent = new Date(run.created_at).toLocaleTimeString();
-      if (state === "queued" || state === "in_progress" || state === "waiting" || state === "requested") {
-        paint("busy", state === "queued" ? "queued" : "syncing");
-        $("hint").textContent = state === "queued" ? "Queued. Usually starts within a minute." : "Reading the donor account and writing the recipient...";
-        timer = setTimeout(poll, 5000);
-        return;
-      }
-      busy = false;
-      $("sync").disabled = false;
-      $("sync").textContent = "Sync now";
-      showRuns([run]);
-      if (state === "success") {
-        paint("ok", "done");
-        $("hint").textContent = "Finished. Open the run log for the counts.";
-      } else {
-        paint("bad", state);
-        $("hint").textContent = "The run failed. Open the log: it names the account or secret at fault.";
-      }
-    }).catch(function (e) { fail(e.message); });
-  }
-
-  function sync() {
-    if (busy) return;
-    var since = $("since").value, until = $("until").value;
-    $("warn").hidden = true;
-    if (since && until && since >= until) {
-      $("warn").hidden = false;
-      $("warn").textContent = "From must be earlier than Through.";
-      return;
-    }
-    busy = true;
-    started = Date.now();
-    $("sync").disabled = true;
-    $("sync").textContent = "Starting...";
-    paint("busy", "queued");
-    var inputs = { direction: "a_to_b", lookback_days: "90", dry_run: "false", check_destination: "true" };
-    if (since) inputs.since = since;
-    if (until) inputs.until = until;
-    api("/actions/workflows/sync_health.yml/dispatches", "POST", { ref: REF, inputs: inputs })
-      .then(function () { poll(); })
-      .catch(function (e) { fail(e.message); });
   }
 
   $("enter").addEventListener("click", function () {
     sha($("pass").value).then(function (digest) {
-      if (digest === HASH) {
-        ls("hs_ok", "1");
-        $("gateErr").hidden = true;
-        boot();
-      } else {
-        $("gateErr").hidden = false;
-      }
+      if (digest === HASH) { store("hs_ok", "1"); $("gateErr").hidden = true; open(); }
+      else { $("gateErr").hidden = false; }
     });
   });
   $("pass").addEventListener("keydown", function (e) { if (e.key === "Enter") $("enter").click(); });
-  $("saveTok").addEventListener("click", function () {
-    var value = ($("token").value || "").trim();
-    if (!value) return;
-    ls("hs_token", value);
-    boot();
+  $("lock").addEventListener("click", function (e) {
+    e.preventDefault();
+    store("hs_ok", null);
+    screen("gate");
+    $("pass").focus();
   });
-  $("sync").addEventListener("click", sync);
-  $("adv").addEventListener("click", function (e) { e.preventDefault(); $("range").hidden = !$("range").hidden; });
-  $("forget").addEventListener("click", function (e) { e.preventDefault(); ls("hs_token", null); ls("hs_ok", null); screen("setup"); });
-  $("lock").addEventListener("click", function (e) { e.preventDefault(); ls("hs_ok", null); screen("gate"); $("pass").focus(); });
 
-  if (ls("hs_ok") === "1") boot(); else { screen("gate"); $("pass").focus(); }
+  if (stored("hs_ok") === "1") open(); else { screen("gate"); $("pass").focus(); }
 })();
 </script>
 </body>

@@ -1,37 +1,31 @@
 # Health sync console
 
-One page, one button: it starts the private `google-health-sync` workflow, which
-copies the donor Google Health account into the recipient account.
+One page, one button. It opens the private `google-health-sync` workflow, where
+you press **Run workflow**; that job copies the donor Google Health account into
+the recipient account.
 
 Open: <https://zurplox.github.io/health-sync-console/>
 
 ## Flow
 
-1. Password gate.
-2. Paste a fine-grained GitHub token once (stored in this browser only):
-   repository `google-health-sync`, permissions **Actions: read and write** and
-   **Contents: read**.
-3. Press **Sync now**. The page dispatches the workflow, follows the run, and
-   links the log.
+1. Password gate (remembered on this browser until you press *lock this browser*).
+2. Press **Sync now**; GitHub opens in a new tab with the workflow page.
+3. Press **Run workflow**. Leave the dates blank to continue from where the last
+   run stopped, however long ago that was.
 
-There is an optional date range behind *pick a date range* for backfilling an
-older period; the default is the last seven days.
+## No token, on purpose
 
-## What the gate is and is not
+The page holds no credential and talks to no API. It is only a link: the trigger
+is dispatched by GitHub itself, using the session you are already signed in with.
+That keeps the public page harmless and means there is nothing to paste or lose.
 
-The password is checked in the browser, so it is a speed bump, not real access
-control: the page is static and public. The actual protection is the GitHub
-token, which only the owner has, and which limits what anyone can do to
-dispatching a workflow and reading run status.
+## The gate
 
-## When the button is disabled
-
-If the two Google refresh tokens are missing from the repository secrets, the
-page says so and keeps the button off, because the run would fail on line one.
-They come from a one-time browser sign-in on the PC (see the main project
-`SETUP-CHECKLIST.md`).
+The password is checked in the browser, so it is a speed bump, not access
+control. The page is static and public, and it grants nothing: the workflow page
+it opens still requires your GitHub account.
 
 ## Privacy
 
-The page cannot read health data. It calls `api.github.com` only, with the
-token as a header. No analytics, no third-party scripts, no fonts.
+No analytics, no third-party scripts, no fonts, no network calls. The only
+external links are to github.com.
