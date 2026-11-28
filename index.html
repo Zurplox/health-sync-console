@@ -65,7 +65,7 @@
     </div>
     <ul id="runs"></ul>
     <p class="note"><a id="openRun" target="_blank" rel="noopener" hidden>open the run log</a></p>
-    <p class="note"><a href="#" id="forget">use a different token</a></p>
+    <p class="note"><a href="#" id="forget">use a different token</a> · <a href="#" id="lock">lock this browser</a></p>
   </section>
 </main>
 <script>
@@ -87,12 +87,6 @@
     try {
       if (value === undefined) return localStorage.getItem(key) || "";
       if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
-    } catch (e) { return ""; }
-  }
-  function ss(key, value) {
-    try {
-      if (value === undefined) return sessionStorage.getItem(key) || "";
-      sessionStorage.setItem(key, value);
     } catch (e) { return ""; }
   }
   function screen(name) {
@@ -235,7 +229,7 @@
   $("enter").addEventListener("click", function () {
     sha($("pass").value).then(function (digest) {
       if (digest === HASH) {
-        ss("hs_ok", "1");
+        ls("hs_ok", "1");
         $("gateErr").hidden = true;
         boot();
       } else {
@@ -252,9 +246,10 @@
   });
   $("sync").addEventListener("click", sync);
   $("adv").addEventListener("click", function (e) { e.preventDefault(); $("range").hidden = !$("range").hidden; });
-  $("forget").addEventListener("click", function (e) { e.preventDefault(); ls("hs_token", null); screen("setup"); });
+  $("forget").addEventListener("click", function (e) { e.preventDefault(); ls("hs_token", null); ls("hs_ok", null); screen("setup"); });
+  $("lock").addEventListener("click", function (e) { e.preventDefault(); ls("hs_ok", null); screen("gate"); $("pass").focus(); });
 
-  if (ss("hs_ok") === "1") boot(); else screen("gate");
+  if (ls("hs_ok") === "1") boot(); else { screen("gate"); $("pass").focus(); }
 })();
 </script>
 </body>
