@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Google sign-in</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f4f6f8; --card:#fff; --ink:#15181d; --muted:#5c6470; --line:#dde2e8; --accent:#0f6b52; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1216; --card:#171a1f; --ink:#eef1f5; --muted:#98a2b0; --line:#282e37; --accent:#5ecfa9; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 -apple-system,Segoe UI,Roboto,sans-serif; }
+  main { max-width:460px; margin:0 auto; padding:28px 18px 48px; }
+  h1 { font-size:20px; margin:0 0 14px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:12px; }
+  a.big { display:block; text-align:center; text-decoration:none; padding:20px; font-size:17px; font-weight:650;
+          background:var(--accent); border:1px solid var(--accent); border-radius:10px; color:#fff; margin-bottom:10px; }
+  a.big.alt { background:transparent; color:var(--accent); }
+  .sub { color:var(--muted); font-size:14px; margin:6px 0 0; }
+  .note { color:var(--muted); font-size:12px; margin:10px 0 0; }
+  ol { margin:0; padding-left:20px; font-size:14px; }
+  li { margin-bottom:8px; }
+  a { color:var(--accent); }
+  code { font-family:ui-monospace,Menlo,monospace; font-size:12px; word-break:break-all; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Google sign-in</h1>
+
+  <section>
+    <a class="big" id="a" rel="noopener">Sign in as donor</a>
+    <a class="big alt" id="b" rel="noopener">Sign in as recipient</a>
+    <p class="sub" id="who">Account A is the donor, B is the recipient.</p>
+  </section>
+
+  <section>
+    <ol>
+      <li>Tap one button above and approve every permission.</li>
+      <li>The next page will fail to load. That is expected: it points at this machine, and you are not on it.</li>
+      <li>Copy the address from the address bar; the part after <code>code=</code> is what matters.</li>
+      <li>Open GitHub, run <b>Save Google token</b>, pick the same account, paste, and run.</li>
+      <li>Do it twice, once per account.</li>
+    </ol>
+    <p class="note">The page never sees a token: it only starts Google's consent screen. The code is exchanged by the workflow, where the client secret lives.</p>
+  </section>
+</main>
+<script>
+(function () {
+  "use strict";
+  var CLIENT = "530230448642-0kknnj6fgbc3vfmaa8u7io8s3rb38kpd.apps.googleusercontent.com";
+  var REDIRECT = "http://127.0.0.1:8765/";
+  var SCOPES = [
+    "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly",
+    "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.writeonly",
+    "https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.readonly",
+    "https://www.googleapis.com/auth/googlehealth.health_metrics_and_measurements.writeonly",
+    "https://www.googleapis.com/auth/googlehealth.sleep.readonly",
+    "https://www.googleapis.com/auth/googlehealth.sleep.writeonly",
+    "https://www.googleapis.com/auth/googlehealth.nutrition.readonly",
+    "https://www.googleapis.com/auth/googlehealth.nutrition.writeonly"
+  ].join(" ");
+
+  function consent() {
+    var query = new URLSearchParams({
+      client_id: CLIENT,
+      redirect_uri: REDIRECT,
+      response_type: "code",
+      scope: SCOPES,
+      access_type: "offline",
+      prompt: "select_account consent",
+      include_granted_scopes: "false"
+    });
+    return "https://accounts.google.com/o/oauth2/v2/auth?" + query.toString();
+  }
+
+  var url = consent();
+  document.getElementById("a").href = url;
+  document.getElementById("b").href = url;
+})();
+</script>
+</body>
+</html>
