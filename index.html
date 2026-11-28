@@ -56,7 +56,7 @@
   <section id="main" hidden>
     <button class="big" id="sync">Sync now</button>
     <div class="status"><span class="pill" id="state">idle</span><span class="sub" id="age" style="margin:0"></span></div>
-    <p class="sub" id="hint">Copies the donor account into the recipient account, last 7 days.</p>
+    <p class="sub" id="hint">Copies the donor account into the recipient, up to three months back. Records that already exist are skipped.</p>
     <p class="err" id="warn" hidden></p>
     <p class="note"><a href="#" id="adv">pick a date range</a></p>
     <div id="range" hidden class="row" style="margin-top:8px">
@@ -218,7 +218,7 @@
     $("sync").disabled = true;
     $("sync").textContent = "Starting...";
     paint("busy", "queued");
-    var inputs = { direction: "a_to_b", lookback_days: "7", dry_run: "false" };
+    var inputs = { direction: "a_to_b", lookback_days: "90", dry_run: "false" };
     if (since) inputs.since = since;
     if (until) inputs.until = until;
     api("/actions/workflows/sync_health.yml/dispatches", "POST", { ref: REF, inputs: inputs })
